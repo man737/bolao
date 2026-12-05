@@ -1,0 +1,578 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bolão da Galera - WhatsApp</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons para ícones modernos -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              gold: '#eab308',
+              goldHover: '#ca8a04',
+              dark: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Remove as setas de inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .lottery-ball {
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Notification / Mensagens de Feedback -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-5 py-3.5 rounded-2xl shadow-2xl">
+    <i id="toast-icon" class="ph ph-check-circle text-2xl text-emerald-400"></i>
+    <span id="toast-message" class="text-sm font-semibold">Sucesso!</span>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+          <i class="ph-bold ph-ticket text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-none tracking-tight flex items-center gap-1.5">
+            Bolão da Galera 
+            <span class="text-xs bg-brand-500/10 text-brand-500 border border-brand-500/30 px-2 py-0.5 rounded-full font-semibold">Zap</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">5 Jogos • 6 Dezenas (01 a 60)</p>
+        </div>
+      </div>
+      <button onclick="resetAllGames()" title="Limpar tudo" class="text-xs font-medium text-slate-400 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-800/80 transition flex items-center gap-1.5">
+        <i class="ph ph-arrow-counter-clockwise text-base"></i>
+        <span class="hidden sm:inline">Limpar Tudo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Card de Identificação e Ações Globais -->
+    <section class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur-sm">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        
+        <!-- Campo Nome do Participante -->
+        <div class="md:col-span-7 space-y-2">
+          <label for="participant-name" class="block text-xs uppercase tracking-wider font-bold text-slate-300 flex items-center gap-1.5">
+            <i class="ph-bold ph-user text-brand-500"></i> Nome do Participante:
+          </label>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="participant-name" 
+              placeholder="Ex: Carlos Silva / Carlinhos" 
+              maxlength="40"
+              class="w-full bg-slate-900/90 border border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 text-white rounded-xl px-4 py-3 text-base placeholder-slate-500 outline-none transition"
+              oninput="handleNameChange(this.value)"
+            >
+            <span id="name-status" class="absolute right-3.5 top-3.5 text-xs text-slate-400 hidden">
+              <i class="ph-bold ph-check text-emerald-400"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Ação Rápida de Gerar Todos -->
+        <div class="md:col-span-5 flex gap-2">
+          <button 
+            onclick="generateAllGames()" 
+            class="w-full bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-500 hover:to-emerald-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-950/40 transition active:scale-[0.98] flex items-center justify-center gap-2 text-sm"
+          >
+            <i class="ph-bold ph-magic-wand text-lg"></i>
+            <span>Surpresinha Geral (5x)</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Lista dos 5 Jogos -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+          <i class="ph-bold ph-list-numbers text-emerald-400"></i> Seus 5 Palpites
+        </h2>
+        <span class="text-xs text-slate-400">Valores de 01 a 60</span>
+      </div>
+
+      <div id="games-container" class="space-y-3.5">
+        <!-- Renderizado dinamicamente via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Painel de Compartilhamento WhatsApp -->
+    <section class="bg-gradient-to-b from-slate-800 to-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i class="ph-bold ph-whatsapp-logo text-emerald-400 text-2xl"></i> Enviar para o Grupo do WhatsApp
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Gera a mensagem oficial formatada com seus 5 jogos prontos para conferência.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button 
+            onclick="copyToClipboard()" 
+            class="bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm"
+          >
+            <i class="ph-bold ph-copy text-lg"></i>
+            <span>Copiar Texto</span>
+          </button>
+
+          <button 
+            onclick="shareToWhatsApp()" 
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-5 rounded-xl shadow-lg shadow-emerald-700/30 transition active:scale-[0.98] flex items-center justify-center gap-2 text-sm"
+          >
+            <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+            <span>Enviar no WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pré-visualização do texto -->
+      <div class="mt-4 pt-4 border-t border-slate-700/60">
+        <details class="group">
+          <summary class="text-xs text-slate-400 hover:text-slate-300 font-medium cursor-pointer list-none flex items-center gap-1.5 select-none">
+            <i class="ph-bold ph-caret-right transition-transform group-open:rotate-90"></i>
+            Ver pré-visualização da mensagem
+          </summary>
+          <div class="mt-2.5 p-3.5 bg-slate-900/90 border border-slate-700 rounded-xl font-mono text-xs text-slate-300 whitespace-pre-wrap leading-relaxed select-all" id="preview-text">
+            Preencha seus palpites para ver a pré-visualização.
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="mt-auto border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+    <p>Organize suas apostas e boa sorte na torcida! 🍀</p>
+  </footer>
+
+  <!-- Modal Diálogo de Confirmação (Substituto sem uso de alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 mx-auto flex items-center justify-center text-2xl">
+        <i class="ph-bold ph-warning-circle"></i>
+      </div>
+      <div>
+        <h4 class="text-base font-bold text-white">Limpar todos os jogos?</h4>
+        <p class="text-xs text-slate-400 mt-1">Essa ação irá apagar o nome e todos os 5 jogos preenchidos.</p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeConfirmModal(false)" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold py-2.5 rounded-xl transition">
+          Cancelar
+        </button>
+        <button onclick="closeConfirmModal(true)" class="w-1/2 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold py-2.5 rounded-xl transition shadow-lg shadow-rose-900/30">
+          Sim, limpar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Estado da Aplicação
+    const TOTAL_GAMES = 5;
+    const NUMBERS_PER_GAME = 6;
+    const MIN_NUMBER = 1;
+    const MAX_NUMBER = 60;
+    const STORAGE_KEY = 'bolao_zap_data_v1';
+
+    let state = {
+      participantName: '',
+      games: Array.from({ length: TOTAL_GAMES }, () => Array(NUMBERS_PER_GAME).fill(''))
+    };
+
+    let confirmCallback = null;
+
+    // Inicialização ao carregar
+    window.onload = function() {
+      loadFromStorage();
+      renderGames();
+      updatePreview();
+    };
+
+    // Armazenamento Local (localStorage)
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Não foi possível salvar no localStorage:', e);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.participantName = parsed.participantName || '';
+            if (Array.isArray(parsed.games) && parsed.games.length === TOTAL_GAMES) {
+              state.games = parsed.games;
+            }
+            const nameInput = document.getElementById('participant-name');
+            if (nameInput) nameInput.value = state.participantName;
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao ler do localStorage:', e);
+      }
+    }
+
+    // Manipulação do Nome
+    function handleNameChange(value) {
+      state.participantName = value.trim();
+      const statusIcon = document.getElementById('name-status');
+      if (statusIcon) {
+        if (state.participantName.length > 0) {
+          statusIcon.classList.remove('hidden');
+        } else {
+          statusIcon.classList.add('hidden');
+        }
+      }
+      saveToStorage();
+      updatePreview();
+    }
+
+    // Geração de Números Aleatórios Únicos (Surpresinha)
+    function generateRandomPicks() {
+      const picks = new Set();
+      while (picks.size < NUMBERS_PER_GAME) {
+        const rand = Math.floor(Math.random() * (MAX_NUMBER - MIN_NUMBER + 1)) + MIN_NUMBER;
+        picks.add(rand);
+      }
+      return Array.from(picks).sort((a, b) => a - b);
+    }
+
+    // Gerar 1 Jogo específico
+    function generateSingleGame(gameIndex) {
+      const luckyNumbers = generateRandomPicks();
+      state.games[gameIndex] = luckyNumbers.map(n => String(n).padStart(2, '0'));
+      saveToStorage();
+      renderGames();
+      updatePreview();
+      showToast(`Jogo 0${gameIndex + 1} gerado com sucesso!`, 'ph-magic-wand');
+    }
+
+    // Gerar todos os 5 jogos
+    function generateAllGames() {
+      for (let i = 0; i < TOTAL_GAMES; i++) {
+        state.games[i] = generateRandomPicks().map(n => String(n).padStart(2, '0'));
+      }
+      saveToStorage();
+      renderGames();
+      updatePreview();
+      showToast('Todos os 5 palpites foram gerados!', 'ph-sparkle');
+    }
+
+    // Limpar 1 Jogo específico
+    function clearSingleGame(gameIndex) {
+      state.games[gameIndex] = Array(NUMBERS_PER_GAME).fill('');
+      saveToStorage();
+      renderGames();
+      updatePreview();
+    }
+
+    // Validação e alteração manual de entrada
+    function handleNumberInput(gameIndex, slotIndex, value) {
+      let cleanVal = value.replace(/\D/g, ''); // só números
+      if (cleanVal.length > 2) {
+        cleanVal = cleanVal.slice(-2);
+      }
+
+      state.games[gameIndex][slotIndex] = cleanVal;
+      saveToStorage();
+      validateAndFormatSlot(gameIndex, slotIndex);
+      updatePreview();
+    }
+
+    // Formata o número com 2 dígitos ao sair do foco
+    function handleNumberBlur(gameIndex, slotIndex) {
+      let val = state.games[gameIndex][slotIndex];
+      if (val !== '') {
+        let num = parseInt(val, 10);
+        if (isNaN(num) || num < MIN_NUMBER) num = MIN_NUMBER;
+        if (num > MAX_NUMBER) num = MAX_NUMBER;
+        
+        state.games[gameIndex][slotIndex] = String(num).padStart(2, '0');
+        
+        // Ordena automaticamente os números preenchidos deste jogo se completo
+        const allFilled = state.games[gameIndex].every(n => n !== '');
+        if (allFilled) {
+          const numbers = state.games[gameIndex].map(Number).sort((a, b) => a - b);
+          state.games[gameIndex] = numbers.map(n => String(n).padStart(2, '0'));
+        }
+      }
+      saveToStorage();
+      renderGames();
+      updatePreview();
+    }
+
+    // Valida visualmente duplicatas e erros no jogo
+    function validateAndFormatSlot(gameIndex, slotIndex) {
+      const currentGame = state.games[gameIndex];
+      const duplicates = findDuplicates(currentGame.filter(n => n !== ''));
+      
+      for (let s = 0; s < NUMBERS_PER_GAME; s++) {
+        const inputElem = document.getElementById(`input-${gameIndex}-${s}`);
+        if (!inputElem) continue;
+
+        const val = currentGame[s];
+        const num = parseInt(val, 10);
+        const isOutOfRange = val !== '' && (num < MIN_NUMBER || num > MAX_NUMBER);
+        const isDupe = val !== '' && duplicates.includes(String(num).padStart(2, '0'));
+
+        if (isDupe || isOutOfRange) {
+          inputElem.classList.add('border-rose-500', 'text-rose-400', 'bg-rose-950/20');
+          inputElem.classList.remove('border-slate-700', 'text-white', 'bg-slate-900/90');
+        } else {
+          inputElem.classList.remove('border-rose-500', 'text-rose-400', 'bg-rose-950/20');
+          inputElem.classList.add('border-slate-700', 'text-white', 'bg-slate-900/90');
+        }
+      }
+    }
+
+    function findDuplicates(arr) {
+      const normalized = arr.map(v => String(parseInt(v, 10)).padStart(2, '0')).filter(v => v !== 'NaN');
+      const counts = {};
+      const dupes = [];
+      normalized.forEach(item => {
+        counts[item] = (counts[item] || 0) + 1;
+        if (counts[item] === 2) dupes.push(item);
+      });
+      return dupes;
+    }
+
+    // Renderização dos cards de jogos
+    function renderGames() {
+      const container = document.getElementById('games-container');
+      if (!container) return;
+
+      container.innerHTML = state.games.map((game, gIdx) => {
+        const isComplete = game.every(n => n !== '');
+        const validPicks = game.map(Number).filter(n => !isNaN(n) && n >= MIN_NUMBER && n <= MAX_NUMBER);
+        const hasDuplicates = new Set(validPicks).size !== validPicks.length;
+        
+        return `
+          <div class="bg-slate-800/80 border ${hasDuplicates ? 'border-rose-500/50' : isComplete ? 'border-emerald-500/40' : 'border-slate-700'} rounded-2xl p-4 transition-all duration-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">
+                  0${gIdx + 1}
+                </span>
+                <span class="text-sm font-semibold text-white">Jogo ${gIdx + 1}</span>
+                ${isComplete && !hasDuplicates ? 
+                  `<span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">Completo</span>` : 
+                  hasDuplicates ? 
+                  `<span class="text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full font-medium">Números repetidos!</span>` :
+                  `<span class="text-[10px] bg-slate-700/60 text-slate-400 px-2 py-0.5 rounded-full font-medium">Em preenchimento</span>`
+                }
+              </div>
+
+              <!-- Ações do Jogo -->
+              <div class="flex items-center gap-1.5 self-end sm:self-auto">
+                <button 
+                  onclick="generateSingleGame(${gIdx})" 
+                  class="text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 font-medium"
+                  title="Gerar 6 dezenas aleatórias neste jogo"
+                >
+                  <i class="ph-bold ph-magic-wand"></i> Surpresinha
+                </button>
+                <button 
+                  onclick="clearSingleGame(${gIdx})" 
+                  class="text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 p-1.5 rounded-lg transition"
+                  title="Limpar este jogo"
+                >
+                  <i class="ph ph-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 6 Slots de Números -->
+            <div class="grid grid-cols-6 gap-2 sm:gap-3">
+              ${game.map((num, sIdx) => `
+                <div class="relative">
+                  <input 
+                    type="number" 
+                    id="input-${gIdx}-${sIdx}"
+                    inputmode="numeric"
+                    min="1" 
+                    max="60"
+                    placeholder="--"
+                    value="${num}"
+                    oninput="handleNumberInput(${gIdx}, ${sIdx}, this.value)"
+                    onblur="handleNumberBlur(${gIdx}, ${sIdx})"
+                    class="w-full text-center bg-slate-900/90 border border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 text-white font-bold text-base sm:text-lg h-12 rounded-xl transition outline-none placeholder-slate-600 lottery-ball"
+                  />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Formatação do texto para WhatsApp
+    function generateWhatsAppMessage() {
+      const name = state.participantName.trim() || 'Participante';
+      const dateStr = new Date().toLocaleDateString('pt-BR');
+      
+      let message = `🍀 *BOLÃO DA GALERA - WHATSAPP* 🍀\n`;
+      message += `👤 *Apostador:* ${name}\n`;
+      message += `📅 *Data:* ${dateStr}\n`;
+      message += `--------------------------------\n\n`;
+
+      let hasValidGames = false;
+
+      state.games.forEach((game, idx) => {
+        const cleanNums = game.filter(n => n !== '');
+        if (cleanNums.length > 0) {
+          hasValidGames = true;
+          const formatted = cleanNums.map(n => String(n).padStart(2, '0')).join(' - ');
+          message += `🎟️ *Jogo ${idx + 1}:* [ ${formatted} ]\n`;
+        } else {
+          message += `🎟️ *Jogo ${idx + 1}:* (não preenchido)\n`;
+        }
+      });
+
+      message += `\n--------------------------------\n`;
+      message += `🤞 *Boa sorte a todos nós!* ✨`;
+
+      return { message, hasValidGames };
+    }
+
+    // Atualiza o quadro de visualização prévia
+    function updatePreview() {
+      const preview = document.getElementById('preview-text');
+      if (preview) {
+        const { message } = generateWhatsAppMessage();
+        preview.textContent = message;
+      }
+    }
+
+    // Ação: Copiar mensagem
+    function copyToClipboard() {
+      const { message, hasValidGames } = generateWhatsAppMessage();
+      
+      if (!state.participantName.trim() && !hasValidGames) {
+        showToast('Preencha seu nome ou palpites antes de copiar.', 'ph-warning', true);
+        return;
+      }
+
+      // Copia de forma compatível
+      const textarea = document.createElement('textarea');
+      textarea.value = message;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast('Palpites copiados para a área de transferência!', 'ph-check-circle');
+        } else {
+          showToast('Erro ao copiar. Tente selecionar o texto abaixo.', 'ph-warning', true);
+        }
+      } catch (err) {
+        showToast('Erro ao copiar texto.', 'ph-x-circle', true);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Ação: Enviar diretamente para WhatsApp
+    function shareToWhatsApp() {
+      const { message } = generateWhatsAppMessage();
+      const encoded = encodeURIComponent(message);
+      const url = `https://api.whatsapp.com/send?text=${encoded}`;
+      window.open(url, '_blank');
+    }
+
+    // Notificação Toast
+    function showToast(text, iconClass = 'ph-check-circle', isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      if (!toast || !toastMessage || !toastIcon) return;
+
+      toastMessage.textContent = text;
+      toastIcon.className = `ph-bold ${iconClass} text-2xl ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+
+      toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // Modal de confirmação personalizado (sem alert() / confirm())
+    function resetAllGames() {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.classList.add('hidden');
+
+      if (confirmed) {
+        state.participantName = '';
+        state.games = Array.from({ length: TOTAL_GAMES }, () => Array(NUMBERS_PER_GAME).fill(''));
+        const nameInput = document.getElementById('participant-name');
+        if (nameInput) nameInput.value = '';
+        saveToStorage();
+        renderGames();
+        updatePreview();
+        showToast('Tudo limpo com sucesso!', 'ph-check');
+      }
+    }
+  </script>
+</body>
+</html>
+```
